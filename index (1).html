@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>معرض جمعة للأدوات الصحية</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap');
+
+:root {
+  --navy: #0a1f44;
+  --blue: #1246a0;
+  --blue2: #1a5fd1;
+  --sky: #38bdf8;
+  --accent: #f59e0b;
+  --accent2: #ef4444;
+  --green: #10b981;
+  --purple: #8b5cf6;
+  --white: #fff;
+  --bg: #f0f5ff;
+  --card: #ffffff;
+  --border: #dde8f9;
+  --text: #0f172a;
+  --muted: #64748b;
+  --shadow: 0 4px 28px rgba(10,31,68,0.10);
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ===== HEADER ===== */
+header {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 70%, var(--blue2) 100%);
+  color: white;
+  padding: 0;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 2px 20px rgba(10,31,68,0.35);
+}
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  gap: 14px;
+}
+.shop-brand { display: flex; align-items: center; gap: 12px; }
+.shop-icon {
+  width: 46px; height: 46px;
+  background: rgba(255,255,255,0.18);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+}
+.shop-name { font-size: 18px; font-weight: 900; letter-spacing: -0.3px; }
+.shop-sub { font-size: 11px; opacity: 0.7; font-weight: 400; }
+
+/* ===== LOW STOCK BELL ===== */
+.alert-bell {
+  position: relative;
+  cursor: pointer;
+  background: rgba(255,255,255,0.12);
+  border: none;
+  color: white;
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+.alert-bell:hover { background: rgba(255,255,255,0.22); }
+.bell-badge {
+  position: absolute;
+  top: -4px; left: -4px;
+  background: var(--accent2);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 18px; height: 18px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+
+/* ===== NAV TABS ===== */
+.nav-tabs {
+  display: flex;
+  background: rgba(255,255,255,0.08);
+  overflow-x: auto;
+  padding: 0 12px;
+  gap: 2px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  scrollbar-width: none;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  padding: 11px 18px;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.65);
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+}
+.tab-btn:hover { color: white; }
+.tab-btn.active {
+  color: white;
+  border-bottom-color: var(--accent);
+  background: rgba(255,255,255,0.1);
+  border-radius: 8px 8px 0 0;
+}
+
+/* ===== MAIN ===== */
+.main { max-width: 1080px; margin: 0 auto; padding: 22px 16px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+.card-title {
+  font-size: 15px; font-weight: 700; color: var(--navy);
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--border);
+}
+
+/* ===== FORMS ===== */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px; align-items: end; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group label { font-size: 12px; font-weight: 600; color: var(--muted); }
+input, select, textarea {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--blue2); }
+textarea { resize: vertical; min-height: 60px; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  font-family: 'Cairo', sans-serif;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,0.13); }
+.btn-blue { background: var(--blue2); color: white; }
+.btn-amber { background: var(--accent); color: white; }
+.btn-green { background: var(--green); color: white; }
+.btn-red { background: var(--accent2); color: white; }
+.btn-purple { background: var(--purple); color: white; }
+.btn-outline { border: 1.5px solid var(--border); background: white; color: var(--text); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+/* ===== TABLES ===== */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  background: var(--navy);
+  color: white;
+  padding: 11px 12px;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 700;
+}
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+tr:hover td { background: #f7f9ff; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.badge-red { background: #fee2e2; color: #dc2626; }
+.badge-green { background: #d1fae5; color: #059669; }
+.badge-amber { background: #fef3c7; color: #d97706; }
+.badge-purple { background: #ede9fe; color: #7c3aed; }
+.badge-blue { background: #dbeafe; color: #1d4ed8; }
+
+/* ===== STATS CARDS ===== */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.stat-card {
+  background: white;
+  border-radius: 14px;
+  padding: 18px;
+  text-align: center;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 60px; height: 60px;
+  border-radius: 0 0 0 60px;
+  opacity: 0.08;
+}
+.stat-card.s-blue::before { background: var(--blue2); }
+.stat-card.s-green::before { background: var(--green); }
+.stat-card.s-amber::before { background: var(--accent); }
+.stat-card.s-red::before { background: var(--accent2); }
+.stat-card.s-purple::before { background: var(--purple); }
+.stat-icon { font-size: 26px; margin-bottom: 6px; }
+.stat-val { font-size: 22px; font-weight: 900; color: var(--navy); }
+.stat-label { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 3px; }
+
+/* ===== INVOICE ===== */
+.invoice-actions { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+#printArea { padding: 10px 0; }
+.inv-header { text-align: center; margin-bottom: 18px; }
+.inv-header h2 { color: var(--navy); font-size: 20px; font-weight: 900; }
+.inv-header p { color: var(--muted); font-size: 13px; }
+.inv-meta {
+  display: flex;
+  justify-content: space-between;
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.inv-total-box {
+  background: linear-gradient(135deg, var(--navy), var(--blue2));
+  color: white;
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+  margin-top: 16px;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+/* ===== REPORTS ===== */
+.report-period-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.period-btn {
+  padding: 8px 18px;
+  border: 1.5px solid var(--border);
+  background: white;
+  border-radius: 20px;
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--muted);
+  transition: all 0.18s;
+}
+.period-btn.active {
+  background: var(--blue2);
+  border-color: var(--blue2);
+  color: white;
+}
+
+.chart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 120px;
+  padding: 0 10px;
+  margin: 14px 0;
+}
+.bar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.bar-fill {
+  width: 100%;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(180deg, var(--blue2), var(--navy));
+  transition: height 0.5s cubic-bezier(.4,2,.5,1);
+  min-height: 4px;
+}
+.bar-fill.profit { background: linear-gradient(180deg, var(--green), #065f46); }
+.bar-fill.return { background: linear-gradient(180deg, var(--accent2), #991b1b); }
+.bar-label { font-size: 10px; color: var(--muted); font-weight: 600; }
+.bar-val { font-size: 10px; color: var(--navy); font-weight: 700; }
+
+/* ===== LOW STOCK MODAL ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10,31,68,0.55);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: white;
+  border-radius: 18px;
+  padding: 24px;
+  max-width: 480px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(10,31,68,0.25);
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-title { font-size: 16px; font-weight: 900; color: var(--accent2); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.stock-alert-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.stock-alert-item:last-child { border-bottom: none; }
+
+/* ===== RETURN SECTIONS ===== */
+.return-form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap: 12px; align-items: end; }
+.return-reason { grid-column: 1 / -2; }
+.return-status-selector {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.status-option {
+  flex: 1;
+  padding: 12px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  background: white;
+}
+.status-option:hover { border-color: var(--blue2); }
+.status-option.selected {
+  border-color: var(--green);
+  background: #f0fdf4;
+}
+.status-option.selected.damaged {
+  border-color: var(--accent2);
+  background: #fef2f2;
+}
+.status-icon { font-size: 24px; margin-bottom: 4px; }
+.status-label { font-size: 13px; font-weight: 700; }
+.status-desc { font-size: 11px; color: var(--muted); }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--navy);
+  color: white;
+  padding: 11px 24px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 1000;
+  opacity: 0;
+  transition: all 0.3s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ===== PRINT ===== */
+@media print {
+  body * { visibility: hidden; }
+  #printArea, #printArea * { visibility: visible; }
+  #printArea {
+    position: fixed;
+    top: 0; right: 0;
+    width: 100%;
+    background: white;
+    padding: 20px;
+  }
+  .invoice-actions, header, .nav-tabs, .main > *:not(#tab-invoice) { display: none !important; }
+}
+
+@media (max-width: 640px) {
+  .form-grid { grid-template-columns: 1fr 1fr; }
+  .form-grid > button { grid-column: span 2; }
+  .return-form-grid { grid-template-columns: 1fr 1fr; }
+  .return-form-grid > .return-reason { grid-column: span 2; }
+  .return-form-grid > button { grid-column: span 2; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<<header>
+  <div class="header-top">
+    <div class="shop-brand">
+      <div class="shop-icon">🔧</div>
+      <div>
+        <div class="shop-name">معرض جمعة للأدوات الصحية</div>
+        <div class="shop-sub">نظام إدارة المبيعات والمرتجعات</div>
+      </div>
+    </div>
+    <button class="alert-bell" onclick="openStockAlerts()" title="تنبيهات المخزون">
+      🔔
+      <span class="bell-badge" id="bellBadge">0</span>
+    </button>
+  </div>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('products', this)">📦 المنتجات</button>
+    <button class="tab-btn" onclick="switchTab('sell', this)">💰 البيع</button>
+    <button class="tab-btn" onclick="switchTab('returns', this)">🔄 المرتجعات</button>
+    <button class="tab-btn" onclick="switchTab('invoice', this)">🧾 الفاتورة</button>
+    <button class="tab-btn" onclick="switchTab('reports', this)">📊 تقرير المبيعات</button>
+    <button class="tab-btn" onclick="switchTab('profit', this)">💹 تقرير الأرباح</button>
+  </nav>
+</header>
+
+<div class="main">
+
+  <!-- ===== PRODUCTS TAB ===== -->
+  <div class="tab-panel active" id="tab-products">
+    <div class="card">
+      <div class="card-title">➕ إضافة منتج جديد</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>اسم المنتج</label>
+          <input id="name" placeholder="مثال: خرطوم مياه">
+        </div>
+        <div class="form-group">
+          <label>سعر البيع (جنيه)</label>
+          <input id="price" type="number" min="0" placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label>سعر التكلفة (جنيه)</label>
+          <input id="cost" type="number" min="0" placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label>الكمية</label>
+          <input id="qty" type="number" min="0" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label>حد التنبيه (أقل كمية)</label>
+          <input id="alertQty" type="number" min="1" placeholder="5" value="5">
+        </div>
+        <button class="btn btn-blue" onclick="addProduct()" style="height:42px">➕ إضافة</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📦 قائمة المنتجات</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>اسم المنتج</th>
+              <th>سعر البيع</th>
+              <th>سعر التكلفة</th>
+              <th>المخزون</th>
+              <th>حد التنبيه</th>
+              <th>الحالة</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody id="productsList"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SELL TAB ===== -->
+  <div class="tab-panel" id="tab-sell">
+    <div class="card">
+      <div class="card-title">💰 إضافة منتج للفاتورة</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>المنتج</label>
+          <select id="selectProduct"></select>
+        </div>
+        <div class="form-group">
+          <label>الكمية</label>
+          <input id="sellQty" type="number" value="1" min="1">
+        </div>
+        <button class="btn btn-blue" onclick="sell()" style="height:42px">➕ إضافة للفاتورة</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧾 عناصر الفاتورة الحالية</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>حذف</th></tr>
+          </thead>
+          <tbody id="invoicePreview"></tbody>
+        </table>
+      </div>
+      <div id="sellTotal" style="text-align:center;margin-top:12px;font-weight:900;font-size:15px;color:var(--navy)"></div>
+    </div>
+  </div>
+
+  <!-- ===== RETURNS TAB ===== -->
+  <div class="tab-panel" id="tab-returns">
+    <div class="card">
+      <div class="card-title">🔄 تسجيل مرتجع جديد</div>
+      
+      <div class="return-status-selector" id="returnStatusSelector">
+        <div class="status-option selected" onclick="selectReturnStatus('good', this)">
+          <div class="status-icon">✅</div>
+          <div class="status-label">سليم</div>
+          <div class="status-desc">يعود للمخزون</div>
+        </div>
+        <div class="status-option damaged" onclick="selectReturnStatus('damaged', this)">
+          <div class="status-icon">⚠️</div>
+          <div class="status-label">تالف / غير صالح</div>
+          <div class="status-desc">لا يعود للمخزون</div>
+        </div>
+      </div>
+
+      <div class="return-form-grid">
+        <div class="form-group">
+          <label>المنتج المرتجع</label>
+          <select id="returnProduct"></select>
+        </div>
+        <div class="form-group">
+          <label>الكمية المرتجعة</label>
+          <input id="returnQty" type="number" value="1" min="1">
+        </div>
+        <div class="form-group">
+          <label>رقم الفاتورة الأصلية (اختياري)</label>
+          <input id="returnInvoiceRef" type="text" placeholder="مثال: #0001">
+        </div>
+        <div class="form-group">
+          <label>تاريخ المرتجع</label>
+          <input id="returnDate" type="date">
+        </div>
+        <div class="form-group return-reason">
+          <label>سبب المرتجع</label>
+          <input id="returnReason" placeholder="مثال: عيب مصنعي، غير مطابق للمواصفات...">
+        </div>
+        <button class="btn btn-purple" onclick="addReturn()" style="height:42px">🔄 تسجيل المرتجع</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 سجل المرتجعات</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>المنتج</th>
+              <th>الكمية</th>
+              <th>الحالة</th>
+              <th>السبب</th>
+              <th>رقم الفاتورة</th>
+              <th>الإجراء</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody id="returnsList"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== INVOICE TAB ===== -->
+  <div class="tab-panel" id="tab-invoice">
+    <div class="card">
+      <div class="invoice-actions">
+        <button class="btn btn-blue" onclick="newInvoice()">➕ فاتورة جديدة</button>
+        <button class="btn btn-amber" onclick="downloadPDF()">📄 حفظ PDF</button>
+        <button class="btn btn-green" onclick="shareWhatsApp()">📤 واتساب</button>
+        <button class="btn btn-outline" onclick="window.print()">🖨️ طباعة</button>
+      </div>
+      <div id="printArea">
+        <div class="inv-header">
+          <h2>🔧 معرض جمعة للأدوات الصحية</h2>
+          <p>فاتورة مبيعات رسمية</p>
+        </div>
+        <div class="inv-meta">
+          <span id="invDate">التاريخ: —</span>
+          <span id="invNum">رقم الفاتورة: —</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr>
+            </thead>
+            <tbody id="billBody"></tbody>
+          </table>
+        </div>
+        <div class="inv-total-box" id="finalTotal">الإجمالي: 0.00 جنيه</div>
+        <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:12px">شكراً لتعاملكم معنا 🙏</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SALES REPORTS TAB ===== -->
+  <div class="tab-panel" id="tab-reports">
+    <div class="report-period-bar">
+      <button class="period-btn active" onclick="setReportPeriod('quarter', this)">ربع سنوي</button>
+      <button class="period-btn" onclick="setReportPeriod('half', this)">نصف سنوي</button>
+      <button class="period-btn" onclick="setReportPeriod('annual', this)">سنوي</button>
+    </div>
+
+    <div class="stats-grid" id="salesStats"></div>
+
+    <div class="card">
+      <div class="card-title">📈 مخطط المبيعات</div>
+      <div class="chart-bars" id="salesChart"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🏆 أعلى المنتجات مبيعاً</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>المنتج</th><th>الكمية المباعة</th><th>إجمالي الإيرادات</th></tr>
+          </thead>
+          <tbody id="topProducts"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧾 سجل الفواتير</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>رقم الفاتورة</th><th>التاريخ</th><th>عدد الأصناف</th><th>الإجمالي</th></tr>
+          </thead>
+          <tbody id="invoicesLog"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PROFIT REPORTS TAB ===== -->
+  <div class="tab-panel" id="tab-profit">
+    <div class="report-period-bar">
+      <button class="period-btn active" onclick="setProfitPeriod('quarter', this)">ربع سنوي</button>
+      <button class="period-btn" onclick="setProfitPeriod('half', this)">نصف سنوي</button>
+      <button class="period-btn" onclick="setProfitPeriod('annual', this)">سنوي</button>
+    </div>
+
+    <div class="stats-grid" id="profitStats"></div>
+
+    <div class="card">
+      <div class="card-title">💹 مخطط الأرباح</div>
+      <div class="chart-bars" id="profitChart"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📦 ربحية كل منتج</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>المنتج</th><th>الإيرادات</th><th>التكلفة</th><th>الربح</th><th>هامش الربح %</th></tr>
+          </thead>
+          <tbody id="productProfit"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔄 تأثير المرتجعات على الأرباح</div>
+      <div class="stats-grid" id="returnsImpactStats"></div>
+      <div class="table-wrap" style="margin-top:16px">
+        <table>
+          <thead>
+            <tr><th>المنتج</th><th>إجمالي المرتجعات</th><th>قيمة المرتجعات</th><th>التأثير على الربح</th></tr>
+          </thead>
+          <tbody id="returnsImpactTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end main -->
+
+<!-- ===== LOW STOCK MODAL ===== -->
+<div class="modal-overlay" id="stockModal" onclick="if(event.target===this)closeStockAlerts()">
+  <div class="modal">
+    <div class="modal-title">⚠️ تنبيه مخزون منخفض</div>
+    <div id="stockAlertList"></div>
+    <button class="btn btn-blue" style="margin-top:14px;width:100%" onclick="closeStockAlerts()">حسناً</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ===== DATA =====
+let products = JSON.parse(localStorage.getItem('j_products') || '[]');
+let invoiceItems = [];
+let savedInvoices = JSON.parse(localStorage.getItem('j_invoices') || '[]');
+let returns = JSON.parse(localStorage.getItem('j_returns') || '[]');
+let invoiceCounter = parseInt(localStorage.getItem('j_inv_counter') || '1');
+let reportPeriod = 'quarter';
+let profitPeriod = 'quarter';
+let currentReturnStatus = 'good';
+
+// ===== SAVE =====
+function save() {
+  localStorage.setItem('j_products', JSON.stringify(products));
+  localStorage.setItem('j_invoices', JSON.stringify(savedInvoices));
+  localStorage.setItem('j_returns', JSON.stringify(returns));
+  localStorage.setItem('j_inv_counter', String(invoiceCounter));
+}
+
+// ===== TABS =====
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (el) el.classList.add('active');
+  if (tab === 'invoice') renderInvoice();
+  if (tab === 'sell') { updateSelect(); renderInvoicePreview(); }
+  if (tab === 'products') renderProducts();
+  if (tab === 'returns') { updateReturnSelect(); renderReturns(); }
+  if (tab === 'reports') renderReports();
+  if (tab === 'profit') renderProfitReports();
+}
+
+// ===== PRODUCTS =====
+function addProduct() {
+  let n = document.getElementById('name').value.trim();
+  let p = parseFloat(document.getElementById('price').value);
+  let c = parseFloat(document.getElementById('cost').value) || 0;
+  let q = parseInt(document.getElementById('qty').value);
+  let a = parseInt(document.getElementById('alertQty').value) || 5;
+  if (!n || isNaN(p) || isNaN(q)) { showToast('⚠️ يرجى ملء جميع الحقول'); return; }
+  products.push({ name: n, price: p, cost: c, qty: q, alertQty: a });
+  save();
+  showToast('✅ تمت إضافة المنتج');
+  document.getElementById('name').value = '';
+  document.getElementById('price').value = '';
+  document.getElementById('cost').value = '';
+  document.getElementById('qty').value = '';
+  renderProducts();
+  updateBellBadge();
+}
+
+function deleteProduct(i) {
+  if (!confirm('هل تريد حذف هذا المنتج؟')) return;
+  products.splice(i, 1);
+  save();
+  renderProducts();
+  updateBellBadge();
+}
+
+function renderProducts() {
+  let html = '';
+  products.forEach((p, i) => {
+    let low = p.qty <= p.alertQty;
+    let badge = low
+      ? `<span class="badge badge-red">⚠️ منخفض</span>`
+      : `<span class="badge badge-green">✅ متاح</span>`;
+    html += `<tr>
+      <td>${i + 1}</td>
+      <td>${p.name}</td>
+      <td>${p.price.toFixed(2)}</td>
+      <td>${(p.cost||0).toFixed(2)}</td>
+      <td style="font-weight:700;color:${low?'#dc2626':'#059669'}">${p.qty}</td>
+      <td>${p.alertQty}</td>
+      <td>${badge}</td>
+      <td><button class="btn btn-red btn-sm" onclick="deleteProduct(${i})">🗑️</button></td>
+    </tr>`;
+  });
+  document.getElementById('productsList').innerHTML = html || '<tr><td colspan="8" style="text-align:center;color:var(--muted)">لا توجد منتجات بعد</td></tr>';
+}
+
+// ===== BELL =====
+function updateBellBadge() {
+  let count = products.filter(p => p.qty <= p.alertQty).length;
+  let badge = document.getElementById('bellBadge');
+  badge.textContent = count;
+  badge.style.display = count > 0 ? 'flex' : 'none';
+}
+
+function openStockAlerts() {
+  let low = products.filter(p => p.qty <= p.alertQty);
+  let html = low.length === 0
+    ? '<p style="color:var(--muted);text-align:center">لا توجد منتجات بكميات منخفضة 🎉</p>'
+    : low.map(p => `
+      <div class="stock-alert-item">
+        <div>
+          <div style="font-weight:700">${p.name}</div>
+          <div style="font-size:12px;color:var(--muted)">حد التنبيه: ${p.alertQty}</div>
+        </div>
+        <span class="badge badge-red">المتبقي: ${p.qty}</span>
+      </div>`).join('');
+  document.getElementById('stockAlertList').innerHTML = html;
+  document.getElementById('stockModal').classList.add('open');
+}
+
+function closeStockAlerts() {
+  document.getElementById('stockModal').classList.remove('open');
+}
+
+// ===== SELL =====
+function updateSelect() {
+  let s = document.getElementById('selectProduct');
+  s.innerHTML = products.map((p, i) => `<option value="${i}">${p.name} (متاح: ${p.qty})</option>`).join('');
+}
+
+function sell() {
+  let idx = parseInt(document.getElementById('selectProduct').value);
+  let q = parseInt(document.getElementById('sellQty').value);
+  let p = products[idx];
+  if (!p) { showToast('⚠️ اختر منتج'); return; }
+  if (isNaN(q) || q < 1) { showToast('⚠️ كمية غير صحيحة'); return; }
+  if (p.qty < q) { showToast('❌ الكمية غير كافية في المخزون'); return; }
+  p.qty -= q;
+  invoiceItems.push({ name: p.name, qty: q, price: p.price, cost: p.cost || 0, total: p.price * q, costTotal: (p.cost || 0) * q });
+  save();
+  renderInvoicePreview();
+  updateSelect();
+  updateBellBadge();
+  showToast('✅ تمت الإضافة للفاتورة');
+}
+
+function removeFromInvoice(i) {
+  let item = invoiceItems[i];
+  let prod = products.find(p => p.name === item.name);
+  if (prod) prod.qty += item.qty;
+  invoiceItems.splice(i, 1);
+  save();
+  renderInvoicePreview();
+  updateSelect();
+  updateBellBadge();
+}
+
+function renderInvoicePreview() {
+  let total = 0;
+  let html = invoiceItems.map((item, i) => {
+    total += item.total;
+    return `<tr>
+      <td>${item.name}</td>
+      <td>${item.qty}</td>
+      <td>${item.price.toFixed(2)}</td>
+      <td>${item.total.toFixed(2)}</td>
+      <td><button class="btn btn-red btn-sm" onclick="removeFromInvoice(${i})">🗑️</button></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('invoicePreview').innerHTML = html || '<tr><td colspan="5" style="text-align:center;color:var(--muted)">الفاتورة فارغة</td></tr>';
+  document.getElementById('sellTotal').textContent = invoiceItems.length > 0 ? `الإجمالي: ${total.toFixed(2)} جنيه` : '';
+}
+
+// ===== RETURNS =====
+function selectReturnStatus(status, el) {
+  currentReturnStatus = status;
+  document.querySelectorAll('#returnStatusSelector .status-option').forEach(opt => {
+    opt.classList.remove('selected');
+  });
+  el.classList.add('selected');
+  if (status === 'damaged') el.classList.add('damaged');
+}
+
+function updateReturnSelect() {
+  let s = document.getElementById('returnProduct');
+  s.innerHTML = products.map((p, i) => `<option value="${i}">${p.name} (مباع: ${getSoldQty(p.name)})</option>`).join('');
+}
+
+function getSoldQty(productName) {
+  let sold = 0;
+  savedInvoices.forEach(inv => {
+    inv.items.forEach(item => {
+      if (item.name === productName) sold += item.qty;
+    });
+  });
+  // Subtract returns
+  returns.forEach(ret => {
+    if (ret.name === productName && ret.status === 'good') sold -= ret.qty;
+  });
+  return Math.max(0, sold);
+}
+
+function addReturn() {
+  let idx = parseInt(document.getElementById('returnProduct').value);
+  let q = parseInt(document.getElementById('returnQty').value);
+  let reason = document.getElementById('returnReason').value.trim();
+  let invoiceRef = document.getElementById('returnInvoiceRef').value.trim();
+  let dateVal = document.getElementById('returnDate').value;
+  
+  let p = products[idx];
+  if (!p) { showToast('⚠️ اختر منتج'); return; }
+  if (isNaN(q) || q < 1) { showToast('⚠️ كمية غير صحيحة'); return; }
+  
+  let soldQty = getSoldQty(p.name);
+  if (q > soldQty) { showToast(`❌ الكمية المرتجعة (${q}) أكبر من المباع (${soldQty})`); return; }
+  
+  let retDate = dateVal ? new Date(dateVal) : new Date();
+  
+  // If good condition, add back to stock
+  if (currentReturnStatus === 'good') {
+    p.qty += q;
+  }
+  
+  returns.push({
+    id: Date.now(),
+    name: p.name,
+    qty: q,
+    price: p.price,
+    cost: p.cost || 0,
+    status: currentReturnStatus,
+    reason: reason || '—',
+    invoiceRef: invoiceRef || '—',
+    date: retDate.toISOString(),
+    totalValue: p.price * q
+  });
+  
+  save();
+  renderReturns();
+  updateReturnSelect();
+  updateBellBadge();
+  
+  // Clear form
+  document.getElementById('returnQty').value = '1';
+  document.getElementById('returnReason').value = '';
+  document.getElementById('returnInvoiceRef').value = '';
+  document.getElementById('returnDate').value = '';
+  
+  showToast(currentReturnStatus === 'good' ? '✅ تم تسجيل المرتجع وإضافته للمخزون' : '⚠️ تم تسجيل المرتجع التالف (لم يضف للمخزون)');
+}
+
+function deleteReturn(i) {
+  if (!confirm('هل تريد حذف هذا المرتجع؟ سيتم تحديث المخزون إذا كان سليماً.')) return;
+  let ret = returns[i];
+  // If it was good, remove from stock
+  if (ret.status === 'good') {
+    let prod = products.find(p => p.name === ret.name);
+    if (prod) prod.qty -= ret.qty;
+  }
+  returns.splice(i, 1);
+  save();
+  renderReturns();
+  updateReturnSelect();
+  updateBellBadge();
+  showToast('🗑️ تم حذف المرتجع');
+}
+
+function renderReturns() {
+  let html = returns.slice().reverse().map((ret, i) => {
+    let statusBadge = ret.status === 'good' 
+      ? `<span class="badge badge-green">✅ سليم - عاد للمخزون</span>`
+      : `<span class="badge badge-red">⚠️ تالف - لم يعد للمخزون</span>`;
+    let actionBadge = ret.status === 'good'
+      ? `<span class="badge badge-blue">📦 +${ret.qty} مخزون</span>`
+      : `<span class="badge badge-amber">🗑️ خصم من المخزون</span>`;
+    
+    return `<tr>
+      <td>${new Date(ret.date).toLocaleDateString('ar-EG')}</td>
+      <td style="font-weight:700">${ret.name}</td>
+      <td>${ret.qty}</td>
+      <td>${statusBadge}</td>
+      <td style="font-size:12px;color:var(--muted)">${ret.reason}</td>
+      <td>${ret.invoiceRef}</td>
+      <td>${actionBadge}</td>
+      <td><button class="btn btn-red btn-sm" onclick="deleteReturn(${returns.length - 1 - i})">🗑️</button></td>
+    </tr>`;
+  }).join('');
+  
+  document.getElementById('returnsList').innerHTML = html || '<tr><td colspan="8" style="text-align:center;color:var(--muted)">لا توجد مرتجعات بعد</td></tr>';
+}
+
+// ===== INVOICE =====
+function renderInvoice() {
+  let total = 0;
+  let html = invoiceItems.map(item => {
+    total += item.total;
+    return `<tr><td>${item.name}</td><td>${item.qty}</td><td>${item.price.toFixed(2)}</td><td>${item.total.toFixed(2)}</td></tr>`;
+  }).join('');
+  document.getElementById('billBody').innerHTML = html || '<tr><td colspan="4" style="text-align:center;color:var(--muted)">الفاتورة فارغة</td></tr>';
+  document.getElementById('finalTotal').textContent = `الإجمالي الكلي: ${total.toFixed(2)} جنيه`;
+  document.getElementById('invDate').textContent = 'التاريخ: ' + new Date().toLocaleDateString('ar-EG');
+  document.getElementById('invNum').textContent = 'رقم الفاتورة: #' + String(invoiceCounter).padStart(4, '0');
+}
+
+function newInvoice() {
+  if (invoiceItems.length === 0) { showToast('الفاتورة فارغة بالفعل'); return; }
+  let total = invoiceItems.reduce((s, i) => s + i.total, 0);
+  let profit = invoiceItems.reduce((s, i) => s + (i.total - i.costTotal), 0);
+  savedInvoices.push({
+    id: invoiceCounter,
+    date: new Date().toISOString(),
+    items: [...invoiceItems],
+    total,
+    profit
+  });
+  invoiceCounter++;
+  invoiceItems = [];
+  save();
+  renderInvoice();
+  updateBellBadge();
+  showToast('✅ تم حفظ الفاتورة وبدء جديدة');
+}
+
+// ===== PDF =====
+function downloadPDF() {
+  if (invoiceItems.length === 0) { showToast('⚠️ الفاتورة فارغة'); return; }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+  doc.setFillColor(10, 31, 68);
+  doc.rect(0, 0, 210, 35, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(18);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Jomaa Sanitary Store', 105, 14, { align: 'center' });
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Sales Invoice', 105, 22, { align: 'center' });
+
+  doc.setTextColor(50, 50, 80);
+  doc.setFontSize(10);
+  doc.text(`Date: ${new Date().toLocaleDateString('en-GB')}`, 20, 45);
+  doc.text(`Invoice No: #${String(invoiceCounter).padStart(4, '0')}`, 150, 45);
+
+  let tableData = invoiceItems.map(item => [
+    item.name,
+    item.qty,
+    item.price.toFixed(2) + ' EGP',
+    item.total.toFixed(2) + ' EGP'
+  ]);
+
+  doc.autoTable({
+    startY: 52,
+    head: [['Product', 'Qty', 'Price', 'Total']],
+    body: tableData,
+    styles: { font: 'helvetica', fontSize: 11, halign: 'center' },
+    headStyles: { fillColor: [26, 77, 181], textColor: 255, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [240, 245, 255] },
+    margin: { left: 15, right: 15 }
+  });
+
+  let finalY = doc.lastAutoTable.finalY + 10;
+  let total = invoiceItems.reduce((s, i) => s + i.total, 0);
+
+  doc.setFillColor(10, 31, 68);
+  doc.roundedRect(60, finalY, 90, 18, 4, 4, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(13);
+  doc.setFont('helvetica', 'bold');
+  doc.text(`Total: ${total.toFixed(2)} EGP`, 105, finalY + 12, { align: 'center' });
+
+  doc.setTextColor(150, 150, 180);
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Thank you for your business!', 105, finalY + 30, { align: 'center' });
+
+  doc.save(`invoice-${invoiceCounter}.pdf`);
+  showToast('✅ تم حفظ الـ PDF');
+}
+
+function shareWhatsApp() {
+  if (invoiceItems.length === 0) { showToast('⚠️ الفاتورة فارغة'); return; }
+  let text = `🧾 *فاتورة معرض جمعة للأدوات الصحية*\n`;
+  text += `📅 ${new Date().toLocaleDateString('ar-EG')} | رقم: #${String(invoiceCounter).padStart(4,'0')}\n\n`;
+  invoiceItems.forEach(i => { text += `• ${i.name}: ${i.qty} × ${i.price.toFixed(2)} = *${i.total.toFixed(2)} ج*\n`; });
+  let total = invoiceItems.reduce((s, i) => s + i.total, 0);
+  text += `\n💰 *الإجمالي: ${total.toFixed(2)} جنيه*`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
+
+// ===== REPORTS HELPERS =====
+function getDateRange(period) {
+  let now = new Date();
+  let from = new Date();
+  if (period === 'quarter') from.setMonth(now.getMonth() - 3);
+  else if (period === 'half') from.setMonth(now.getMonth() - 6);
+  else from.setFullYear(now.getFullYear() - 1);
+  return { from, to: now };
+}
+
+function filterInvoices(period) {
+  let { from, to } = getDateRange(period);
+  return savedInvoices.filter(inv => {
+    let d = new Date(inv.date);
+    return d >= from && d <= to;
+  });
+}
+
+function filterReturns(period) {
+  let { from, to } = getDateRange(period);
+  return returns.filter(ret => {
+    let d = new Date(ret.date);
+    return d >= from && d <= to;
+  });
+}
+
+function groupByMonth(invoices) {
+  let map = {};
+  invoices.forEach(inv => {
+    let key = new Date(inv.date).toLocaleDateString('ar-EG', { month: 'short', year: '2-digit' });
+    if (!map[key]) map[key] = { sales: 0, profit: 0, returns: 0 };
+    map[key].sales += inv.total;
+    map[key].profit += inv.profit;
+  });
+  return map;
+}
+
+function groupReturnsByMonth(returnsList) {
+  let map = {};
+  returnsList.forEach(ret => {
+    let key = new Date(ret.date).toLocaleDateString('ar-EG', { month: 'short', year: '2-digit' });
+    if (!map[key]) map[key] = { count: 0, value: 0 };
+    map[key].count += ret.qty;
+    map[key].value += ret.totalValue;
+  });
+  return map;
+}
+
+// ===== SALES REPORTS =====
+function setReportPeriod(p, el) {
+  reportPeriod = p;
+  document.querySelectorAll('#tab-reports .period-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderReports();
+}
+
+function renderReports() {
+  let invs = filterInvoices(reportPeriod);
+  let total = invs.reduce((s, i) => s + i.total, 0);
+  let count = invs.length;
+  let avg = count > 0 ? total / count : 0;
+
+  document.getElementById('salesStats').innerHTML = `
+    <div class="stat-card s-blue"><div class="stat-icon">🧾</div><div class="stat-val">${count}</div><div class="stat-label">عدد الفواتير</div></div>
+    <div class="stat-card s-green"><div class="stat-icon">💰</div><div class="stat-val">${total.toFixed(0)}</div><div class="stat-label">إجمالي الإيرادات (ج)</div></div>
+    <div class="stat-card s-amber"><div class="stat-icon">📊</div><div class="stat-val">${avg.toFixed(0)}</div><div class="stat-label">متوسط الفاتورة (ج)</div></div>
+  `;
+
+  let groups = groupByMonth(invs);
+  let keys = Object.keys(groups);
+  let maxVal = Math.max(...keys.map(k => groups[k].sales), 1);
+  let chartHtml = keys.length === 0
+    ? '<div style="color:var(--muted);margin:auto">لا توجد بيانات</div>'
+    : keys.map(k => {
+      let h = Math.round((groups[k].sales / maxVal) * 100);
+      return `<div class="bar-item">
+        <div class="bar-val">${groups[k].sales.toFixed(0)}</div>
+        <div class="bar-fill" style="height:${h}%"></div>
+        <div class="bar-label">${k}</div>
+      </div>`;
+    }).join('');
+  document.getElementById('salesChart').innerHTML = chartHtml;
+
+  let prodMap = {};
+  invs.forEach(inv => inv.items.forEach(item => {
+    if (!prodMap[item.name]) prodMap[item.name] = { qty: 0, revenue: 0 };
+    prodMap[item.name].qty += item.qty;
+    prodMap[item.name].revenue += item.total;
+  }));
+  let sorted = Object.entries(prodMap).sort((a, b) => b[1].revenue - a[1].revenue);
+  let topHtml = sorted.length === 0
+    ? '<tr><td colspan="4" style="text-align:center;color:var(--muted)">لا توجد بيانات</td></tr>'
+    : sorted.map(([name, d], i) => `<tr>
+        <td>${i + 1}</td><td>${name}</td>
+        <td>${d.qty}</td>
+        <td>${d.revenue.toFixed(2)} ج</td>
+      </tr>`).join('');
+  document.getElementById('topProducts').innerHTML = topHtml;
+
+  let logHtml = invs.length === 0
+    ? '<tr><td colspan="4" style="text-align:center;color:var(--muted)">لا توجد فواتير</td></tr>'
+    : [...invs].reverse().map(inv => `<tr>
+        <td>#${String(inv.id).padStart(4,'0')}</td>
+        <td>${new Date(inv.date).toLocaleDateString('ar-EG')}</td>
+        <td>${inv.items.length}</td>
+        <td>${inv.total.toFixed(2)} ج</td>
+      </tr>`).join('');
+  document.getElementById('invoicesLog').innerHTML = logHtml;
+}
+
+// ===== PROFIT REPORTS =====
+function setProfitPeriod(p, el) {
+  profitPeriod = p;
+  document.querySelectorAll('#tab-profit .period-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderProfitReports();
+}
+
+function renderProfitReports() {
+  let invs = filterInvoices(profitPeriod);
+  let rets = filterReturns(profitPeriod);
+  
+  let totalRevenue = invs.reduce((s, i) => s + i.total, 0);
+  let totalProfit = invs.reduce((s, i) => s + i.profit, 0);
+  let totalCost = totalRevenue - totalProfit;
+  
+  // Calculate returns impact
+  let goodReturnsValue = rets.filter(r => r.status === 'good').reduce((s, r) => s + r.totalValue, 0);
+  let damagedReturnsValue = rets.filter(r => r.status === 'damaged').reduce((s, r) => s + r.totalValue, 0);
+  let returnsCost = rets.reduce((s, r) => s + (r.cost * r.qty), 0);
+  
+  // Adjusted profit: subtract damaged returns (lost revenue), good returns already handled in inventory
+  let adjustedProfit = totalProfit - damagedReturnsValue;
+  let margin = totalRevenue > 0 ? (adjustedProfit / totalRevenue * 100) : 0;
+
+  document.getElementById('profitStats').innerHTML = `
+    <div class="stat-card s-green"><div class="stat-icon">💹</div><div class="stat-val">${adjustedProfit.toFixed(0)}</div><div class="stat-label">صافي الربح (ج)</div></div>
+    <div class="stat-card s-blue"><div class="stat-icon">💰</div><div class="stat-val">${totalRevenue.toFixed(0)}</div><div class="stat-label">الإيرادات (ج)</div></div>
+    <div class="stat-card s-red"><div class="stat-icon">📦</div><div class="stat-val">${totalCost.toFixed(0)}</div><div class="stat-label">إجمالي التكلفة (ج)</div></div>
+    <div class="stat-card s-amber"><div class="stat-icon">📊</div><div class="stat-val">${margin.toFixed(1)}%</div><div class="stat-label">هامش الربح المعدل</div></div>
+  `;
+
+  // Profit chart
+  let groups = groupByMonth(invs);
+  let retGroups = groupReturnsByMonth(rets.filter(r => r.status === 'damaged'));
+  let keys = Object.keys(groups);
+  let maxVal = Math.max(...keys.map(k => groups[k].profit), 1);
+  let chartHtml = keys.length === 0
+    ? '<div style="color:var(--muted);margin:auto">لا توجد بيانات</div>'
+    : keys.map(k => {
+      let h = Math.max(Math.round((groups[k].profit / maxVal) * 100), 2);
+      let retVal = retGroups[k] ? retGroups[k].value : 0;
+      return `<div class="bar-item">
+        <div class="bar-val">${groups[k].profit.toFixed(0)}</div>
+        <div class="bar-fill profit" style="height:${h}%"></div>
+        ${retVal > 0 ? `<div style="font-size:9px;color:var(--accent2);margin-top:2px">-${retVal.toFixed(0)} مرتجع</div>` : ''}
+        <div class="bar-label">${k}</div>
+      </div>`;
+    }).join('');
+  document.getElementById('profitChart').innerHTML = chartHtml;
+
+  // Product profit
+  let prodMap = {};
+  invs.forEach(inv => inv.items.forEach(item => {
+    if (!prodMap[item.name]) prodMap[item.name] = { revenue: 0, cost: 0 };
+    prodMap[item.name].revenue += item.total;
+    prodMap[item.name].cost += item.costTotal || 0;
+  }));
+  
+  // Subtract returns from product profit
+  rets.forEach(ret => {
+    if (prodMap[ret.name]) {
+      if (ret.status === 'damaged') {
+        prodMap[ret.name].revenue -= ret.totalValue;
+      }
+    }
+  });
+  
+  let sorted = Object.entries(prodMap).sort((a, b) => (b[1].revenue - b[1].cost) - (a[1].revenue - a[1].cost));
+  let profHtml = sorted.length === 0
+    ? '<tr><td colspan="5" style="text-align:center;color:var(--muted)">لا توجد بيانات</td></tr>'
+    : sorted.map(([name, d]) => {
+      let p = d.revenue - d.cost;
+      let m = d.revenue > 0 ? (p / d.revenue * 100).toFixed(1) : '0.0';
+      let badge = p >= 0 ? `<span class="badge badge-green">${m}%</span>` : `<span class="badge badge-red">${m}%</span>`;
+      return `<tr>
+        <td>${name}</td>
+        <td>${d.revenue.toFixed(2)} ج</td>
+        <td>${d.cost.toFixed(2)} ج</td>
+        <td style="font-weight:700;color:${p>=0?'#059669':'#dc2626'}">${p.toFixed(2)} ج</td>
+        <td>${badge}</td>
+      </tr>`;
+    }).join('');
+  document.getElementById('productProfit').innerHTML = profHtml;
+
+  // Returns impact section
+  let totalReturns = rets.reduce((s, r) => s + r.qty, 0);
+  let totalReturnsValue = rets.reduce((s, r) => s + r.totalValue, 0);
+  
+  document.getElementById('returnsImpactStats').innerHTML = `
+    <div class="stat-card s-purple"><div class="stat-icon">🔄</div><div class="stat-val">${totalReturns}</div><div class="stat-label">إجمالي المرتجعات (قطع)</div></div>
+    <div class="stat-card s-red"><div class="stat-icon">⚠️</div><div class="stat-val">${totalReturnsValue.toFixed(0)}</div><div class="stat-label">قيمة المرتجعات (ج)</div></div>
+    <div class="stat-card s-green"><div class="stat-icon">✅</div><div class="stat-val">${goodReturnsValue.toFixed(0)}</div><div class="stat-label">مرتجعات سليمة (ج)</div></div>
+    <div class="stat-card s-amber"><div class="stat-icon">🗑️</div><div class="stat-val">${damagedReturnsValue.toFixed(0)}</div><div class="stat-label">مرتجعات تالفة (ج)</div></div>
+  `;
+
+  // Returns impact by product
+  let retProdMap = {};
+  rets.forEach(ret => {
+    if (!retProdMap[ret.name]) retProdMap[ret.name] = { qty: 0, value: 0 };
+    retProdMap[ret.name].qty += ret.qty;
+    retProdMap[ret.name].value += ret.totalValue;
+  });
+  
+  let retSorted = Object.entries(retProdMap).sort((a, b) => b[1].value - a[1].value);
+  let retHtml = retSorted.length === 0
+    ? '<tr><td colspan="4" style="text-align:center;color:var(--muted)">لا توجد مرتجعات</td></tr>'
+    : retSorted.map(([name, d]) => {
+      let impact = (d.value / totalRevenue * 100).toFixed(1);
+      return `<tr>
+        <td style="font-weight:700">${name}</td>
+        <td>${d.qty} قطع</td>
+        <td>${d.value.toFixed(2)} ج</td>
+        <td><span class="badge badge-red">-${impact}% من الإيرادات</span></td>
+      </tr>`;
+    }).join('');
+  document.getElementById('returnsImpactTable').innerHTML = retHtml;
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== INIT =====
+renderProducts();
+updateBellBadge();
+
+// Set today's date as default for returns
+document.getElementById('returnDate').valueAsDate = new Date();
+
+// Auto-show alert if any low stock on load
+setTimeout(() => {
+  let low = products.filter(p => p.qty <= p.alertQty);
+  if (low.length > 0) openStockAlerts();
+}, 800);
+</script>
+</body>
+</html>
